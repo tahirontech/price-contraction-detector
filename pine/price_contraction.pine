@@ -1,0 +1,28 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © Tahir
+
+//@version=5
+indicator("Price Contraction", shorttitle="Price Contraction by Tahir", overlay=true)
+
+// --- INPUTS ---
+show_cluster     = input.bool(true, title="Show Contraction Dots")
+use_trend_filter = input.bool(true, title="Only Above SMA 50")
+col_cluster      = input.color(color.green, title="Dot Color")
+show_last_vis    = input.int(75, title="Show Last X Bars Only", minval=10)
+
+// --- CALCULATIONS ---
+last3_high  = ta.highest(high, 3)
+last3_low   = ta.lowest(low, 3)
+prev10_high = ta.highest(high, 10)[3]
+prev10_low  = ta.lowest(low, 10)[3]
+
+sma50    = ta.sma(close, 50)
+trend_ok = use_trend_filter ? (close > sma50) : true
+
+is_cluster = (last3_high < prev10_high) and (last3_low > prev10_low) and trend_ok
+
+// Visual Filter
+in_view = bar_index >= (last_bar_index - show_last_vis)
+
+// --- PLOTTING ---
+plotchar(show_cluster and is_cluster and in_view, title="Price Contraction", char=".", location=location.belowbar, color=col_cluster, size=size.small, offset=0)
